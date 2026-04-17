@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorpresa Especial</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: 'Arial', sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #inicio, #final { text-align: center; padding: 20px; position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; }
+        #juego { display: none; text-align: center; }
+        .boton { background: transparent; border: 4px solid #d4af37; color: #d4af37; padding: 20px 40px; font-size: 1.6rem; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .boton:hover { background: #d4af37; color: #000; box-shadow: 0 0 30px #d4af37; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; max-width: 400px; }
+        .card { width: 75px; height: 75px; background: #1a1a1a; border: 2px solid #d4af37; display: flex; justify-content: center; align-items: center; font-size: 2rem; border-radius: 10px; cursor: pointer; }
+        #final { display: none; background: #000; z-index: 100; border: 12px solid #d4af37; box-sizing: border-box; flex-direction: column; }
+        .leyenda { color: #fff; font-size: 2.2rem; font-weight: bold; margin-bottom: 10px; }
+        .regalo { color: #d4af37; font-size: 2.8rem; text-transform: uppercase; font-weight: 900; line-height: 1.2; margin: 20px 0; filter: drop-shadow(0 0 15px #d4af37); }
+    </style>
+</head>
+<body>
+
+    <audio id="musica" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="inicio">
+        <h1 style="font-size: 3.5rem;">Hola, Hija ❤️</h1>
+        <p style="font-size: 1.3rem; color: #d4af37; margin-bottom: 30px;">Tu esfuerzo tiene recompensa.</p>
+        <button class="boton" onclick="comenzar()">EMPEZAR</button>
+    </div>
+
+    <div id="juego">
+        <h2 style="color:#d4af37">Encuentra las parejas</h2>
+        <div class="grid" id="tablero"></div>
+    </div>
+
+    <div id="final">
+        <p style="letter-spacing: 5px; color: #d4af37; font-weight: bold; margin-bottom: 10px;">¡RETO LOGRADO!</p>
+        <h1 class="leyenda">Tu dedicación siempre da frutos</h1>
+        <div class="regalo">TE HAS GANADO EL PAGO DEL SEGUNDO SEMESTRE DE TU ESPECIALIZACIÓN</div>
+        <p style="font-size: 1.8rem; font-weight: bold;">¡Estamos inmensamente orgullosos de ti! ❤️</p>
+    </div>
+
+    <script>
+        const iconos = ['🎓','🎓','📚','📚','💻','💻','💡','💡','⚖️','⚖️','🔬','🔬','📈','📈','🌍','🌍'];
+        let seleccionadas = [];
+        let parejas = 0;
+
+        function comenzar() {
+            const audio = document.getElementById('musica');
+            audio.currentTime = 5; // Salta el silencio de la canción
+            audio.play().catch(e => console.log("Clic para audio"));
+            document.getElementById('inicio').style.display = 'none';
+            document.getElementById('juego').style.display = 'block';
+            armarTablero();
+        }
+
+        function armarTablero() {
+            const tablero = document.getElementById('tablero');
+            iconos.sort(() => Math.random() - 0.5);
+            iconos.forEach((icono) => {
+                const carta = document.createElement('div');
+                carta.className = 'card';
+                carta.dataset.valor = icono;
+                carta.onclick = () => voltear(carta);
+                tablero.appendChild(carta);
+            });
+        }
+
+        function voltear(carta) {
+            if (seleccionadas.length < 2 && !carta.innerText) {
+                carta.innerText = carta.dataset.valor;
+                carta.style.background = "#fff";
+                seleccionadas.push(carta);
+                if (seleccionadas.length === 2) {
+                    if (seleccionadas[0].dataset.valor === seleccionadas[1].dataset.valor) {
+                        parejas++;
+                        seleccionadas = [];
+                        if (parejas === 8) {
+                            document.getElementById('juego').style.display = 'none';
+                            document.getElementById('final').style.display = 'flex';
+                            setInterval(() => {
+                                confetti({ particleCount: 8, angle: 60, spread: 70, origin: { x: 0, y: 0.6 }, colors: ['#d4af37', '#ffffff'] });
+                                confetti({ particleCount: 8, angle: 120, spread: 70, origin: { x: 1, y: 0.6 }, colors: ['#d4af37', '#ffffff'] });
+                            }, 150);
+                        }
+                    } else {
+                        setTimeout(() => {
+                            seleccionadas.forEach(c => { c.innerText = ""; c.style.background = "#1a1a1a"; });
+                            seleccionadas = [];
+                        }, 500);
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
